@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 求职助手 — 静态页面视觉稿</title>
+  <style>
+    :root {
+      --bg-page: #f5f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafd;
+      --bg-tint: #eef2ff;
+      --border-light: #e5e9f2;
+      --border-strong: #d3dae8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #7b879c;
+      --brand: #3b5bdb;
+      --brand-hover: #2f4bc4;
+      --brand-soft: #edf2ff;
+      --brand-border: #c7d5ff;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #dc2626;
+      --rose-bg: #fef2f2;
+      --rose-border: #fecaca;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 14px 36px rgba(31, 45, 90, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(900px 420px at 12% -6%, rgba(59, 91, 219, 0.08), transparent 60%),
+        radial-gradient(760px 380px at 88% 0%, rgba(16, 185, 129, 0.06), transparent 58%),
+        var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(229, 233, 242, 0.9);
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b5bdb 0%, #5c7cfa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(59, 91, 219, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: #fff;
+      color: var(--brand);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .nav-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .nav-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Step Flow Strip */
+    .steps-strip {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-light);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .step-chip span {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-arrow {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    /* Workspace Input Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    /* Resume Upload Area */
+    .upload-dropzone {
+      border: 1.5px dashed #c8d3eb;
+      background: linear-gradient(180deg, #fafcff 0%, #f4f7fd 100%);
+      border-radius: var(--radius-md);
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .upload-dropzone:hover {
+      border-color: var(--brand);
+      background: #f1f5ff;
+    }
+
+    .upload-icon-wrap {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-xs);
+      border: 1px solid var(--border-light);
+    }
+
+    .upload-dropzone strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .upload-dropzone span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .file-loaded-box {
+      border: 1px solid var(--emerald-border);
+      background: linear-gradient(180deg, #f3fdf8 0%, #ecfdf5 100%);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .file-loaded-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .pdf-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sub {
+      font-size: 12px;
+      color: #047857;
+      margin-top: 2px;
+    }
+
+    .extracted-preview {
+      margin-top: 12px;
+      padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(167, 243, 208, 0.8);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* JD Input Area */
+    .jd-box {
+      width: 100%;
+      min-height: 244px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .jd-box:focus {
+      background: #fff;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.1);
+    }
+
+    .jd-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Action CTA Bar */
+    .action-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 42px;
+    }
+
+    .primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 280px;
+      padding: 15px 34px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b5bdb 0%, #4c6ef5 100%);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(59, 91, 219, 0.28), 0 2px 6px rgba(59, 91, 219, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .primary-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(59, 91, 219, 0.34), 0 4px 10px rgba(59, 91, 219, 0.22);
+    }
+
+    .action-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Results Divider Header */
+    .results-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .results-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .results-banner h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sample-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 30px;
+      scroll-margin-top: 86px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-icon.blue { background: var(--brand-soft); color: var(--brand); }
+    .section-icon.emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .section-icon.amber { background: var(--amber-bg); color: var(--amber); }
+    .section-icon.violet { background: #f3e8ff; color: #7c3aed; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 750;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Match Analysis Section */
+    .match-hero-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .score-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--border-light);
+      padding-right: 24px;
+      text-align: center;
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      margin-bottom: 12px;
+    }
+
+    .score-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 132px;
+      height: 132px;
+    }
+
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-num {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .score-unit {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .score-verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .match-summary-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .match-summary-text {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .match-summary-text strong {
+      color: var(--text-primary);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 22px;
+    }
+
+    .metric-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    .metric-row-head span:first-child {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .metric-row-head span:last-child {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: #e9eef7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b5bdb 0%, #5c7cfa 100%);
+    }
+
+    .bar-fill.emerald {
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+    }
+
+    .bar-fill.amber {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+    }
+
+    .pros-cons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .list-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .list-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .list-card-title.pros { color: var(--emerald); }
+    .list-card-title.cons { color: var(--amber); }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 11px 13px;
+      border-radius: 11px;
+      line-height: 1.6;
+    }
+
+    .bullet-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-num.pros { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .bullet-num.cons { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    /* Resume Suggestions Section */
+    .keywords-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .keywords-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .keywords-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .kw-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .suggestion-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suggestion-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .suggestion-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-tag {
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 7px;
+    }
+
+    .priority-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .priority-tag.high {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .priority-tag.mid {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .suggestion-issue {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .suggestion-advice {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .rewrite-box {
+      background: #f5f8ff;
+      border: 1px solid #dbe4ff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-top: auto;
+    }
+
+    .rewrite-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rewrite-box p {
+      font-size: 12.8px;
+      color: #1e293b;
+      line-height: 1.65;
+    }
+
+    /* Cover Letter Section */
+    .letter-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .letter-toolbar {
+      padding: 16px 24px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .letter-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .letter-meta strong {
+      color: var(--text-primary);
+    }
+
+    .letter-paper {
+      padding: 32px 38px;
+      background: #fff;
+      font-size: 14.5px;
+      line-height: 1.95;
+      color: #1e293b;
+    }
+
+    .letter-paper p {
+      margin-bottom: 16px;
+    }
+
+    .letter-paper p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-sign {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-light);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Interview Questions Section */
+    .interview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qa-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      transition: border-color 0.16s ease;
+    }
+
+    .qa-card.open {
+      border-color: var(--brand-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qa-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .qa-trigger:hover {
+      background: #fafcff;
+    }
+
+    .qa-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .qa-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .qa-card.open .qa-num {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .qa-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+
+    .qa-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .qa-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .qa-card.open .qa-chevron {
+      transform: rotate(180deg);
+      color: var(--brand);
+    }
+
+    .qa-body {
+      display: none;
+      padding: 0 22px 20px 64px;
+      border-top: 1px solid #f1f4f9;
+      background: #fcfdff;
+    }
+
+    .qa-card.open .qa-body {
+      display: block;
+    }
+
+    .qa-intent {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .qa-intent strong {
+      color: var(--text-primary);
+    }
+
+    .qa-answer {
+      background: #fff;
+      border: 1px solid #e2e8f5;
+      border-left: 3px solid var(--brand);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: #1e293b;
+      line-height: 1.75;
+    }
+
+    .qa-answer-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 44px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding-top: 22px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+      .workspace-grid,
+      .match-hero-grid,
+      .pros-cons-grid,
+      .suggestions-grid {
+        grid-template-columns: 1fr;
+      }
+      .score-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding-right: 0;
+        padding-bottom: 20px;
+      }
+      .letter-paper {
+        padding: 22px 20px;
+      }
+      .qa-body {
+        padding-left: 22px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 16px 60px;
+      }
+      .hero h1 {
+        font-size: 26px;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <path d="M12 12v.01"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AI 求职助手</div>
+          <div class="brand-sub">DeepSeek 驱动 · 简历优化与面试备战工作台</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="区域导航">
+        <a href="#input-area" class="active">上传与输入</a>
+        <a href="#match-section">匹配度分析</a>
+        <a href="#suggestions-section">简历建议</a>
+        <a href="#cover-letter-section">求职信</a>
+        <a href="#interview-section">面试 10 题</a>
+      </nav>
+
+      <div class="nav-status">
+        <span class="nav-status-dot"></span>
+        视觉稿预览模式
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"></path>
+        </svg>
+        静态视觉原型 · 展示完整交互区域与示例内容
+      </div>
+      <h1>上传简历与目标岗位，一键优化你的求职材料</h1>
+      <p>
+        基于目标岗位描述（JD）深度诊断个人简历，为你生成岗位匹配度报告、可落地的修改建议、定制求职信与 10 道高频面试预测题。
+      </p>
+
+      <div class="steps-strip">
+        <div class="step-chip"><span>1</span>上传简历 PDF</div>
+        <span class="step-arrow">→</span>
+        <div class="step-chip"><span>2</span>粘贴目标 JD</div>
+        <span class="step-arrow">→</span>
+        <div class="step-chip"><span>3</span>AI 深度分析</div>
+        <span class="step-arrow">→</span>
+        <div class="step-chip"><span>4</span>获取全套求职材料</div>
+      </div>
+    </section>
+
+    <!-- 1 & 2: Input Workspace -->
+    <section id="input-area" class="workspace-grid">
+      <!-- Resume Upload Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="step-badge">1</div>
+            <div>
+              <h2 class="card-title">简历上传区（PDF）</h2>
+              <p class="card-desc">前端本地解析文字，第一版不落盘、不存数据库</p>
+            </div>
+          </div>
+          <button type="button" class="ghost-btn">重新选择</button>
+        </div>
+
+        <div class="upload-dropzone">
+          <div class="upload-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <strong>点击上传或拖拽 PDF 简历文件到这里</strong>
+          <span>支持文本型 PDF，文件大小不超过 10MB</span>
+        </div>
+
+        <!-- Sample Loaded PDF State -->
+        <div class="file-loaded-box">
+          <div class="file-loaded-top">
+            <div class="file-meta">
+              <div class="pdf-badge">PDF</div>
+              <div style="min-width:0;">
+                <div class="file-name">林知远_高级前端工程师_5年经验.pdf</div>
+                <div class="file-sub">已提取完成 · 248 KB · 共 2 页 · 1,842 字</div>
+              </div>
+            </div>
+            <span class="sample-tag" style="background:#fff;border-color:var(--emerald-border);color:var(--emerald);">解析成功</span>
+          </div>
+          <div class="extracted-preview">
+            <strong>提取文字预览：</strong>林知远｜高级前端工程师｜5 年互联网大厂及 SaaS 前端架构经验。核心技术栈：React、Next.js、TypeScript、Tailwind CSS、Node.js、性能优化与工程化建设。曾主导日活 120 万的智能协作文档前端重构……
+          </div>
+        </div>
+      </div>
+
+      <!-- JD Input Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="step-badge">2</div>
+            <div>
+              <h2 class="card-title">岗位描述输入区（JD）</h2>
+              <p class="card-desc">粘贴目标岗位的职位职责与任职要求</p>
+            </div>
+          </div>
+          <button type="button" class="ghost-btn">清空内容</button>
+        </div>
+
+        <textarea class="jd-box" aria-label="目标岗位描述示例">岗位名称：高级前端工程师（AI 效率产品方向）
+
+岗位职责：
+1. 负责公司核心 AI SaaS 产品的 Web 端架构设计与核心交互开发，使用 Next.js、React、TypeScript 打造流畅的文档编辑与流式对话体验。
+2. 与算法、产品和设计团队紧密协作，推动智能工作台、Prompt 编排与数据可视化等核心功能高质量上线。
+3. 持续优化首屏加载性能、复杂列表渲染效率及前端可观测性体系，推动团队组件库与代码规范演进。
+
+任职要求：
+1. 本科及以上学历，3 年以上前端开发经验，精通 React、Next.js、TypeScript 与现代 CSS 方案。
+2. 有复杂 SaaS 工作台、在线文档或 AI 工具类产品开发经验者优先。
+3. 具备扎实的浏览器原理、性能优化和前后端接口安全意识，能独立定位线上疑难问题。
+4. 具备较强的产品思维和业务推进能力，注重交互细节与用户体验。</textarea>
+
+        <div class="jd-footer">
+          <span>已填入示例岗位描述，可自由编辑预览排版</span>
+          <span>362 / 15,000 字</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: Analyze CTA Button -->
+    <section class="action-bar">
+      <button type="button" class="primary-cta" onclick="document.getElementById('results-start').scrollIntoView({behavior:'smooth'})">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9L12 3z"></path>
+        </svg>
+        开始 AI 求职分析
+      </button>
+      <p class="action-hint">视觉稿说明：正式版点击后将调用 DeepSeek API 实时生成以下四大模块，结果保存在当前页面状态中</p>
+    </section>
+
+    <!-- Results Showcase Header -->
+    <div id="results-start" class="results-banner">
+      <div class="results-banner-left">
+        <h2>AI 求职分析结果预览</h2>
+        <span class="sample-tag">示例数据填充</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ghost-btn">一键复制完整报告</button>
+        <button type="button" class="ghost-btn">重新分析</button>
+      </div>
+    </div>
+
+    <!-- 4: Match Analysis Section -->
+    <section id="match-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon blue">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="6"></circle>
+              <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="section-title">一、岗位匹配度分析</h3>
+            <p class="section-subtitle">从技术栈、项目背景、业务场景与成果表达四个维度综合评估</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="match-hero-grid">
+        <div class="score-panel">
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e9eef7" stroke-width="10"></circle>
+              <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="45.7"></circle>
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3b5bdb"></stop>
+                  <stop offset="100%" stop-color="#10b981"></stop>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="score-ring-text">
+              <span class="score-num">86</span>
+              <span class="score-unit">综合匹配分</span>
+            </div>
+          </div>
+          <span class="score-verdict">高度匹配 · 建议重点投递</span>
+        </div>
+
+        <div class="match-summary-col">
+          <p class="match-summary-text">
+            <strong>总体评估：</strong>你的核心技术栈（React / Next.js / TypeScript）与 5 年复杂协作文档和 SaaS 前端架构经验，与目标岗位的核心诉求高度一致，属于<strong>进入面试概率较高的优质候选人</strong>。若能在简历中进一步凸显「AI 流式交互 / SSE 渲染优化」相关经验，并补充关键性能指标的量化结果，竞争力将提升至 Top 10% 梯队。
+          </p>
+
+          <div class="metrics-grid">
+            <div>
+              <div class="metric-row-head"><span>核心技术栈契合度</span><span>94%</span></div>
+              <div class="bar-track"><div class="bar-fill emerald" style="width:94%"></div></div>
+            </div>
+            <div>
+              <div class="metric-row-head"><span>复杂项目与架构经验</span><span>88%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+            </div>
+            <div>
+              <div class="metric-row-head"><span>AI 产品交互场景覆盖</span><span>76%</span></div>
+              <div class="bar-track"><div class="bar-fill amber" style="width:76%"></div></div>
+            </div>
+            <div>
+              <div class="metric-row-head"><span>成果量化与业务影响力</span><span>82%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pros-cons-grid">
+        <div class="list-card">
+          <div class="list-card-title pros">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            核心匹配亮点（4 项）
+          </div>
+          <ul class="bullet-list">
+            <li><span class="bullet-num pros">1</span><div>5 年前端开发经验且完整主导过 Next.js + TypeScript 大型 SaaS 应用，完全覆盖 JD 技术栈硬性门槛。</div></li>
+            <li><span class="bullet-num pros">2</span><div>有日活 120 万在线协作文档的前端重构背景，与岗位强调的「文档编辑与复杂工作台交互」高度契合。</div></li>
+            <li><span class="bullet-num pros">3</span><div>具备前端性能优化与组件库体系化建设经验，能直接承接团队工程规范演进与性能治理职责。</div></li>
+            <li><span class="bullet-num pros">4</span><div>有跨团队协作推动复杂需求落地的记录，体现出较强的产品意识与结果导向。</div></li>
+          </ul>
+        </div>
+
+        <div class="list-card">
+          <div class="list-card-title cons">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            能力差距与潜在风险（3 项）
+          </div>
+          <ul class="bullet-list">
+            <li><span class="bullet-num cons">1</span><div>简历中未显性提及 AI 对话流式输出（SSE / ReadableStream）、Markdown 增量渲染等 AI 产品高频交互场景。</div></li>
+            <li><span class="bullet-num cons">2</span><div>前端可观测性（错误监控、性能指标上报、卡顿定位）着墨偏少，建议在项目经历中补足排障闭环案例。</div></li>
+            <li><span class="bullet-num cons">3</span><div>部分项目描述偏重「做了什么功能」，缺少首屏 LCP、FCP 或研发提效比例等硬核量化收益。</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: Resume Optimization Suggestions Section -->
+    <section id="suggestions-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon emerald">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="section-title">二、简历优化建议</h3>
+            <p class="section-subtitle">按优先级给出可落地的改写建议与参考示例，并提炼 JD 高频关键词</p>
+          </div>
+        </div>
+        <button type="button" class="ghost-btn">复制全部建议</button>
+      </div>
+
+      <div class="keywords-bar">
+        <span class="keywords-label">建议自然融入的 JD 关键词：</span>
+        <div class="keywords-list">
+          <span class="kw-tag">Next.js App Router</span>
+          <span class="kw-tag">SSE 流式对话</span>
+          <span class="kw-tag">在线文档工作台</span>
+          <span class="kw-tag">LCP / 首屏优化</span>
+          <span class="kw-tag">虚拟列表渲染</span>
+          <span class="kw-tag">前端可观测性</span>
+          <span class="kw-tag">设计系统 / 组件库</span>
+          <span class="kw-tag">AI 效率工具</span>
+        </div>
+      </div>
+
+      <div class="suggestions-grid">
+        <article class="suggestion-card">
+          <div class="suggestion-top">
+            <div class="suggestion-tags">
+              <span class="module-tag">个人简介</span>
+              <span class="priority-tag high">优先级：高</span>
+            </div>
+            <button type="button" class="ghost-btn">复制示例</button>
+          </div>
+          <div class="suggestion-issue">问题：开头定位偏泛，未在黄金 5 秒内锚定「AI SaaS / 复杂工作台」标签</div>
+          <p class="suggestion-advice">建议将首行总结压缩为 2-3 句，直接突出 Next.js 架构经验、复杂文档工作台与性能优化战绩，让筛选简历的面试官一眼锁定匹配度。</p>
+          <div class="rewrite-box">
+            <div class="rewrite-label">参考改写示例</div>
+            <p>5 年资深前端工程师，专注 React / Next.js / TypeScript 复杂 SaaS 工作台与在线文档架构。曾主导百万日活协作产品性能重构（LCP 缩短 42%），具备组件库体系建设与 AI 流式交互落地经验。</p>
+          </div>
+        </article>
+
+        <article class="suggestion-card">
+          <div class="suggestion-top">
+            <div class="suggestion-tags">
+              <span class="module-tag">核心项目经历</span>
+              <span class="priority-tag high">优先级：高</span>
+            </div>
+            <button type="button" class="ghost-btn">复制示例</button>
+          </div>
+          <div class="suggestion-issue">问题：协作文档重构经历缺少性能优化指标与架构难点拆解</div>
+          <p class="suggestion-advice">采用 STAR + 量化结果写法，补充大文档长列表渲染瓶颈、具体技术方案（虚拟滚动、分片渲染、状态隔离）以及上线后的量化收益。</p>
+          <div class="rewrite-box">
+            <div class="rewrite-label">参考改写示例</div>
+            <p>针对万字级协作文档编辑卡顿问题，设计块级状态隔离与虚拟化渲染方案，配合 Next.js 服务端流式水合与资源预加载，将首屏 LCP 从 3.1s 降至 1.4s，高频输入掉帧率下降 68%。</p>
+          </div>
+        </article>
+
+        <article class="suggestion-card">
+          <div class="suggestion-top">
+            <div class="suggestion-tags">
+              <span class="module-tag">AI 交互补充</span>
+              <span class="priority-tag mid">优先级：中</span>
+            </div>
+            <button type="button" class="ghost-btn">复制示例</button>
+          </div>
+          <div class="suggestion-issue">问题：缺少与目标岗位高度相关的流式对话 / Prompt 编排实践体现</div>
+          <p class="suggestion-advice">如果你在工作或个人项目中做过智能助手、流式 Markdown 渲染或中断重试控制，建议单列一条亮点条目，直接回应 JD 第 1、2 条核心职责。</p>
+          <div class="rewrite-box">
+            <div class="rewrite-label">参考改写示例</div>
+            <p>主导团队智能写作助手前端架构，基于 Fetch + ReadableStream 实现低延迟 SSE 流式输出、代码块增量高亮与请求中断/重试机制，支撑日均 [X] 万次 AI 生成交互。</p>
+          </div>
+        </article>
+
+        <article class="suggestion-card">
+          <div class="suggestion-top">
+            <div class="suggestion-tags">
+              <span class="module-tag">工程化与可观测性</span>
+              <span class="priority-tag mid">优先级：中</span>
+            </div>
+            <button type="button" class="ghost-btn">复制示例</button>
+          </div>
+          <div class="suggestion-issue">问题：前端监控与线上疑难排查能力未形成闭环呈现</div>
+          <p class="suggestion-advice">补充你在 Web Vitals 埋点、Sentry/自研告警平台接入以及跨团队组件库复用方面的具体举措，证明你具备高级工程师的稳定性兜底意识。</p>
+          <div class="rewrite-box">
+            <div class="rewrite-label">参考改写示例</div>
+            <p>搭建前端性能与异常可观测性看板，覆盖 Core Web Vitals、接口错误率与 JS 崩溃链路追踪，推动线上白屏故障平均定位时长由 45 分钟缩短至 8 分钟以内。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6: Cover Letter Section -->
+    <section id="cover-letter-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon amber">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h3 class="section-title">三、针对该岗位的求职信</h3>
+            <p class="section-subtitle">结合你的真实履历与目标岗位需求定制，可直接用于邮件投递或招聘软件开场白</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="letter-shell">
+        <div class="letter-toolbar">
+          <div class="letter-meta">
+            适用岗位：<strong>高级前端工程师（AI 效率产品方向）</strong> · 约 420 字
+          </div>
+          <button type="button" class="ghost-btn">一键复制求职信</button>
+        </div>
+
+        <div class="letter-paper">
+          <p>尊敬的招聘负责人与前端团队：</p>
+          <p>
+            您好！非常高兴看到贵司正在招募「高级前端工程师（AI 效率产品方向）」。我叫林知远，拥有 5 年复杂 Web 应用与 SaaS 产品前端架构经验，长期深耕 React、Next.js 与 TypeScript 技术栈，非常期待能将自己在在线文档工作台与性能优化方面的实战积累带入贵司的 AI 产品团队。
+          </p>
+          <p>
+            在过往工作中，我主导过日活 120 万在线协作文档的前端重构，面对大文档编辑卡顿、复杂状态同步及首屏加载慢等核心挑战，通过块级状态隔离、虚拟化渲染与 Next.js 流式水合优化，将核心页面 LCP 缩短超过 40%，并建设了覆盖性能指标与异常链路追踪的前端可观测性体系。这些经历与贵司岗位强调的高性能文档交互、流式体验打磨及工程规范演进高度契合。
+          </p>
+          <p>
+            我始终相信，AI 产品的核心竞争力不仅在于模型能力，更在于前端能否把复杂的智能能力转化为自然、低延迟且值得信赖的用户体验。若有机会加入团队，我可以快速融入现有 Next.js 工程体系，与算法、产品和设计伙伴并肩推进智能工作台的高质量落地。
+          </p>
+          <p>
+            随信附上我的详细简历，非常期待能有机会与您进一步交流！感谢您的宝贵时间。
+          </p>
+          <div class="letter-sign">
+            此致<br />
+            敬礼！<br />
+            <strong>林知远</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: 10 Interview Questions Section -->
+    <section id="interview-section" class="section-block">
+      <div class="section-head">
+        <div class="section-head-left">
+          <div class="section-icon violet">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="section-title">四、10 个可能的面试问题与参考回答</h3>
+            <p class="section-subtitle">覆盖项目深挖、Next.js 架构、AI 流式体验、性能优化与行为面试，点击题目可展开或收起</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="ghost-btn" onclick="toggleAllQA(true)">全部展开</button>
+          <button type="button" class="ghost-btn" onclick="toggleAllQA(false)">全部收起</button>
+          <button type="button" class="ghost-btn">复制全部 10 题</button>
+        </div>
+      </div>
+
+      <div class="interview-list">
+        <!-- Q1 -->
+        <div class="qa-card open">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">01</span>
+              <div>
+                <span class="qa-cat">项目深挖</span>
+                <div class="qa-q">你在主导百万日活在线协作文档重构时，遇到的最棘手的性能瓶颈是什么？你是如何定位并验证优化效果的？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>验证项目真实性与深度，考察你是否具备系统化的性能 profiling 思路，而非盲目优化。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              按 STAR 结构展开：先量化背景（万字文档 + 多人协同导致输入延迟 >180ms、LCP 超过 3s）；再说明定位手段（Chrome Performance 火焰图 + React Profiler 定位到全局状态树广播引起大面积重渲染及长任务阻塞主线程）；接着拆解解法（将文档按块级粒度拆分状态、引入虚拟滚动窗口与批量 DOM 更新）；最后落到上线后的核心指标收益与长期防劣化监控机制。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-card open">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">02</span>
+              <div>
+                <span class="qa-cat">AI 产品交互</span>
+                <div class="qa-q">在 AI 流式对话（SSE）场景中，如果模型高频吐字且包含复杂 Markdown 表格和代码块，前端如何避免卡顿与滚动条抖动？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>考察你对 AI Web 应用核心交互细节的工程敏感度与渲染控制能力。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              从四个层面作答：① 节流合并帧更新：利用 `requestAnimationFrame` 或 30-50ms 缓冲队列合并 token，避免每个字符触发全量 React render；② 块级增量解析：将已闭合的 Markdown 段落缓存为不可变节点，只重新解析最后一个未闭合块；③ 智能吸底滚动：检测用户是否主动向上滚动，仅在贴底状态自动平滑跟随；④ 完备的 AbortController 中断、断线重试与兜底错误态设计。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-card open">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">03</span>
+              <div>
+                <span class="qa-cat">Next.js 架构</span>
+                <div class="qa-q">在 Next.js App Router 项目中，你如何划分 Server Component 与 Client Component 的边界？如何避免把服务端密钥泄露到浏览器？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>考察 Next.js 实战功底以及基本的 Web 安全与密钥隔离意识。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              原则是「默认服务端，交互叶子节点下沉客户端」：数据获取、静态框架与权限判断留在 Server Component，表单、拖拽、状态切换抽为轻量的 Client Component。涉及大模型或第三方 API Key 时，绝不加 `NEXT_PUBLIC_` 前缀，全部放在 `.env.local` 中仅由 Route Handler 或 Server Action 读取，并通过 BFF 层转发请求、做限流与输入校验。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">04</span>
+              <div>
+                <span class="qa-cat">性能优化</span>
+                <div class="qa-q">如果一个工作台页面首屏 LCP 达到 3.5 秒，你会按什么顺序排查并制定优化方案？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>考察对 LCP 拆解（TTFB、资源加载延迟、加载耗时、元素渲染延迟）的掌握程度。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              先用 Lighthouse 与线上 RUM 数据确认 LCP 元素，再拆解四个阶段：压缩 TTFB（SSR 流式输出/缓存）、剔除首屏非关键 JS（动态 `import()` 懒加载富文本或图表库）、预加载关键字体与首屏图片并启用现代格式、最后用 Suspense 分层呈现骨架屏减少阻塞。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">05</span>
+              <div>
+                <span class="qa-cat">工程与组件库</span>
+                <div class="qa-q">你在建设团队公共组件库时，如何平衡「高度抽象复用」和「业务快速定制」之间的矛盾？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>评估组件设计品味与架构权衡能力，避免过度封装或失控复制粘贴。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              采用分层设计：底层 Headless / Primitives 保证无障碍与交互一致性，中层基础 UI 遵循设计 Token，上层业务组件通过组合模式（Composition）和 Slot 开放扩展点而非堆叠几十个布尔 Props；遵循「三次法则」再沉淀公共抽象，并配套 Storybook 与语义化版本管理。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">06</span>
+              <div>
+                <span class="qa-cat">TypeScript 深度</span>
+                <div class="qa-q">在大型 TypeScript 项目中，如何保证前后端接口数据结构变动时前端能尽早发现类型风险？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>考察工程健壮性思维，区分编译期类型与运行时校验。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              编译期通过 OpenAPI / JSON Schema 自动生成接口类型并纳入 CI 严格校验；针对大模型 JSON 输出或不可控第三方接口，在边界层引入运行时校验（如 Zod 或手写归一化函数）做字段兜底与默认值填充，避免页面因为单个字段缺失直接白屏崩溃。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">07</span>
+              <div>
+                <span class="qa-cat">可观测性与排障</span>
+                <div class="qa-q">分享一次你排查线上棘手 Bug（如偶现白屏、内存泄漏或跨浏览器兼容问题）的完整过程。</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>验证独立排障能力与复盘沉淀意识。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              重点讲清：如何通过告警日志与用户环境指纹缩小范围 → 如何借助 SourceMap / Heap Snapshot 复现并确认根因（例如未销毁的 PDF Worker 或事件监听器引发长时间使用内存暴涨）→ 修复验证 → 最终补充 ESLint 规则或自动化回归用例防止同类问题再次发生。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">08</span>
+              <div>
+                <span class="qa-cat">安全与隐私</span>
+                <div class="qa-q">用户在前端上传 PDF 简历并粘贴敏感文本时，前端和服务端分别需要考虑哪些安全与隐私防护？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>结合业务场景考察实战安全意识（XSS、文件校验、数据最小化）。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              前端严格限制文件类型与体积、在浏览器本地解析避免不必要的文件传输、渲染 AI 返回内容时严禁直接 `dangerouslySetInnerHTML` 防止 XSS；服务端做好输入长度截断、接口限流、脱敏日志（绝不把用户简历全文打入明文日志）以及 API Key 环境变量隔离。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">09</span>
+              <div>
+                <span class="qa-cat">行为面试</span>
+                <div class="qa-q">当产品或算法团队提出一个很酷但实现成本极高、且可能拖慢交互体验的 AI 方案时，你会怎么沟通推动？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>考察跨角色协作能力、产品思维和建设性推进方式。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              先对齐用户价值而不是直接说「做不了」；再用快速原型或数据量化出当前方案的延迟/工期风险，并主动给出分阶段替代方案（如 V1 先用渐进流式加载 + 骨架屏快速验证核心价值，V2 再做复杂动画与精细编排），用最小成本拿结果，体现 owner 意识。
+            </div>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qa-card">
+          <button type="button" class="qa-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <div class="qa-left">
+              <span class="qa-num">10</span>
+              <div>
+                <span class="qa-cat">求职动机</span>
+                <div class="qa-q">为什么想从传统 SaaS 转向 AI 效率产品方向？你对加入我们团队后前 90 天有什么规划？</div>
+              </div>
+            </div>
+            <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="qa-body">
+            <p class="qa-intent"><strong>考察意图：</strong>判断候选人的长期自驱力、岗位理解深度以及上手节奏。</p>
+            <div class="qa-answer">
+              <div class="qa-answer-label">参考回答思路</div>
+              动机上强调 AI 正在重构软件交互范式，前端从「表单驱动」走向「意图与流式生成驱动」，能放大自己过去在复杂工作台与文档交互上的积累。90 天规划清晰分三步：前 30 天熟悉业务、代码架构并完成首个核心需求交付；60 天聚焦关键体验与性能瓶颈做专项提优；90 天推动组件/流式交互基础能力沉淀，提升团队整体交付效率。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      AI 求职助手 · 静态页面视觉稿（仅用于视觉、布局与交互预览，不含真实文件解析与 DeepSeek API 调用）
+    </footer>
+  </main>
+
+  <script>
+    function toggleAllQA(open) {
+      document.querySelectorAll(".qa-card").forEach(function (card) {
+        card.classList.toggle("open", open);
+      });
+    }
+  </script>
+</body>
+</html>
