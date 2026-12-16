@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
   FileText,
   Loader2,
   Sparkles,
@@ -72,6 +73,8 @@ export function ResumeUploadCard({
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [inputMode, setInputMode] = useState<"pdf" | "paste">("pdf");
+  const [manualText, setManualText] = useState("");
 
   const handleFile = async (file: File | undefined) => {
     if (!file || disabled) return;
@@ -119,12 +122,36 @@ export function ResumeUploadCard({
           </div>
         </div>
         <div className="flex items-center gap-1.5">
+          {!extraction && !isParsing && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setError(null);
+                setInputMode((prev) => (prev === "pdf" ? "paste" : "pdf"));
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
+            >
+              {inputMode === "pdf" ? (
+                <>
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  粘贴文字
+                </>
+              ) : (
+                <>
+                  <UploadCloud className="h-3.5 w-3.5" />
+                  上传 PDF
+                </>
+              )}
+            </button>
+          )}
           {!extraction && !isParsing && onUseSample && (
             <button
               type="button"
               disabled={disabled}
               onClick={() => {
                 setError(null);
+                setInputMode("pdf");
                 onUseSample("示例简历-林晓明-前端工程师.pdf", {
                   text: SAMPLE_RESUME_TEXT,
                   pageCount: 1,
@@ -144,6 +171,7 @@ export function ResumeUploadCard({
               onClick={() => {
                 setError(null);
                 setShowPreview(false);
+                setManualText("");
                 onClear();
               }}
               className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-rose-600 disabled:opacity-50"
@@ -164,7 +192,44 @@ export function ResumeUploadCard({
         className="hidden"
       />
 
-      {!extraction ? (
+      {!extraction && inputMode === "paste" ? (
+        <div className="flex flex-1 flex-col">
+          <textarea
+            value={manualText}
+            disabled={disabled}
+            onChange={(e) => {
+              setManualText(e.target.value);
+              setError(null);
+            }}
+            placeholder="请直接粘贴你的个人简历文字内容（至少 20 字），适用于扫描版 PDF 或 Word 简历…"
+            rows={7}
+            maxLength={30000}
+            className="min-h-[170px] w-full flex-1 resize-y rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 focus:outline-none disabled:opacity-60"
+          />
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <span className="text-xs text-slate-500">
+              已输入 {manualText.trim().length} 字
+            </span>
+            <button
+              type="button"
+              disabled={disabled || manualText.trim().length < 20}
+              onClick={() => {
+                const cleaned = manualText.trim();
+                if (cleaned.length < 20 || !onUseSample) return;
+                onUseSample("手动粘贴的个人简历.txt", {
+                  text: cleaned,
+                  pageCount: 1,
+                  characterCount: cleaned.length,
+                });
+                setInputMode("pdf");
+              }}
+              className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            >
+              确认使用这段简历
+            </button>
+          </div>
+        </div>
+      ) : !extraction ? (
         <div
           role="button"
           tabIndex={0}

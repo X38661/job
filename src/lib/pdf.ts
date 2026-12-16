@@ -38,28 +38,37 @@ export async function extractTextFromPdf(
     throw new Error("PDF 文件不能超过 10MB，请压缩后再上传。");
   }
 
-  const pdfjsLib = await import("pdfjs-dist");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  // 使用 pdfjs-dist/legacy 版本，内置 Map.prototype.getOrInsertComputed 等 polyfill，兼容所有主流浏览器
+  const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `${origin}/pdf.worker.min.mjs`;
 
   const arrayBuffer = await file.arrayBuffer();
 
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(arrayBuffer),
-    cMapUrl: "/cmaps/",
+    cMapUrl: `${origin}/cmaps/`,
     cMapPacked: true,
-    standardFontDataUrl: "/standard_fonts/",
+    standardFontDataUrl: `${origin}/standard_fonts/`,
+    useSystemFonts: true,
   });
 
   let pdfDocument;
   try {
     pdfDocument = await loadingTask.promise;
   } catch (error) {
+    console.error("[PDF Parse Error]", error);
     await loadingTask.destroy().catch(() => undefined);
     const message = error instanceof Error ? error.message : "";
     if (message.toLowerCase().includes("password")) {
       throw new Error("该 PDF 文件受密码保护，请先解除加密后再上传。");
     }
-    throw new Error("PDF 文件解析失败，文件可能已损坏或格式不受支持。");
+    if (message.toLowerCase().includes("invalid pdf")) {
+      throw new Error("该文件不是有效的 PDF 结构，请重新导出标准 PDF 或切换为「粘贴简历文字」。");
+    }
+    throw new Error(
+      `PDF 解析失败${message ? `（${message.slice(0, 80)}）` : ""}，你也可以点击「粘贴简历文字」直接使用。`
+    );
   }
 
   const pageCount = pdfDocument.numPages;
