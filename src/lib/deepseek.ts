@@ -1,3 +1,4 @@
+import { jsonrepair } from "jsonrepair";
 import type {
   AnalysisResult,
   InterviewQuestion,
@@ -7,7 +8,8 @@ import type {
 
 const DEFAULT_BASE_URL = "https://api.deepseek.com";
 const DEFAULT_MODEL = "deepseek-chat";
-const REQUEST_TIMEOUT_MS = 90_000;
+const REQUEST_TIMEOUT_MS = 55_000;
+const MAX_OUTPUT_TOKENS = 8192;
 
 const SYSTEM_PROMPT = `你是一位资深招聘负责人（Hiring Manager）兼职业规划与简历优化顾问。
 请基于用户提供的「个人简历文本」和「目标岗位描述（JD）」，做深入、务实、不空洞的分析，并严格以 JSON 格式输出结果。
@@ -15,8 +17,8 @@ const SYSTEM_PROMPT = `你是一位资深招聘负责人（Hiring Manager）兼�
 要求：
 1. 所有内容使用中文（专业术语和工具名可保留英文）。
 2. 分析必须紧密结合简历中的真实经历与 JD 的具体要求，严禁编造候选人不存在的履历或虚假数据；改写示例中若需补充指标，可用 [X%] 或具体占位方式提示用户补充。
-3. 必须严格返回合法 JSON，不要包含 Markdown 代码块标记或多余解释文字。
-4. interviewQuestions 必须严格包含 10 个高质量面试问题（id 为 1 到 10），覆盖：项目/履历深挖、核心专业技能、场景与行为面试（STAR）、岗位匹配与职业动机。
+3. 必须严格返回合法 JSON，不要包含 Markdown 代码块标记或多余解释文字；中文正文内部引用请使用「」或“”，避免出现未转义的英文双引号 "。
+4. 内容务实精炼、干货密集（不要过度冗长）：resumeSuggestions 输出 4 到 6 条高价值建议；coverLetter 控制在 350-550 字；interviewQuestions 必须严格包含 10 个高质量面试问题（id 为 1 到 10），每道题的 referenceAnswer 控制在 120-220 字左右，覆盖：项目/履历深挖、核心专业技能、场景与行为面试（STAR）、岗位匹配与职业动机。
 5. JSON 结构必须严格符合以下 Schema：
 {
   "jobMeta": {
@@ -135,19 +137,41 @@ function parseJsonContent(raw: string): Record<string, unknown> {
     .replace(/\s*```$/i, "")
     .trim();
 
-  try {
-    return JSON.parse(cleaned) as Record<string, unknown>;
-  } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    if (start !== -1 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1)) as Record<
-        string,
-        unknown
-      >;
+  const tryParseObject = (text: string): Record<string, unknown> | null => {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+      return null;
+    } catch {
+      return null;
     }
-    throw new Error("模型返回的内容不是有效的 JSON 格式，请重试。");
+  };
+
+  // 1. 直接解析
+  const direct = tryParseObject(cleaned);
+  if (direct) return direct;
+
+  // 2. 截取首尾大括号再解析
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  const sliced =
+    start !== -1 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+  const fromSlice = tryParseObject(sliced);
+  if (fromSlice) return fromSlice;
+
+  // 3. 使用 jsonrepair 自动修复偶发的漏逗号、未转义引号或尾部截断
+  try {
+    const candidate = start !== -1 ? cleaned.slice(start) : cleaned;
+    const repaired = jsonrepair(candidate);
+    const fromRepair = tryParseObject(repaired);
+    if (fromRepair) return fromRepair;
+  } catch {
+    // ignore repair failure and throw friendly error below
   }
+
+  throw new Error("模型返回的数据格式异常，请重试。");
 }
 
 export function normalizeAnalysisResult(
@@ -258,9 +282,6 @@ export async function analyzeWithDeepSeekDetailed(
     .replace(/\/+$/, "");
   const model = (process.env.DEEPSEEK_MODEL || DEFAULT_MODEL).trim();
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
   const userPrompt = `【候选人简历内容】
 ${resumeText}
 
@@ -269,117 +290,141 @@ ${jobDescription}
 
 请根据以上简历与目标岗位描述，生成完整的 JSON 分析结果（包含岗位元信息、岗位匹配度分析、简历优化建议、推荐关键词、一封求职信、以及 10 个可能的面试问题和参考回答）。`;
 
-  try {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 4096,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-      signal: controller.signal,
-    });
+  const executeOnce = async (): Promise<DeepSeekDetailedResult> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    if (!response.ok) {
-      let detail = "";
-      try {
-        const errData = (await response.json()) as {
-          error?: { message?: string };
+    try {
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.3,
+          max_tokens: MAX_OUTPUT_TOKENS,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        let detail = "";
+        try {
+          const errData = (await response.json()) as {
+            error?: { message?: string };
+          };
+          detail = errData?.error?.message || "";
+        } catch {
+          // ignore body parse failure
+        }
+
+        if (response.status === 401) {
+          throw new DeepSeekApiError(
+            "DeepSeek API Key 无效或已过期，请检查 .env.local 中的 DEEPSEEK_API_KEY 配置。",
+            401
+          );
+        }
+        if (response.status === 402) {
+          throw new DeepSeekApiError(
+            "DeepSeek 账户余额不足，请充值后再试。",
+            402
+          );
+        }
+        if (response.status === 429) {
+          throw new DeepSeekApiError(
+            "DeepSeek API 请求过于频繁或触发限流，请稍后再试。",
+            429
+          );
+        }
+
+        throw new DeepSeekApiError(
+          `DeepSeek 服务调用失败（HTTP ${response.status}）${detail ? `：${detail}` : ""}`,
+          502
+        );
+      }
+
+      const data = (await response.json()) as {
+        model?: string;
+        choices?: Array<{
+          finish_reason?: string;
+          message?: { content?: string };
+        }>;
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
         };
-        detail = errData?.error?.message || "";
-      } catch {
-        // ignore body parse failure
+      };
+
+      const content = data.choices?.[0]?.message?.content;
+      if (!content) {
+        throw new DeepSeekApiError("DeepSeek 返回内容为空，请重试。", 502);
       }
 
-      if (response.status === 401) {
-        throw new DeepSeekApiError(
-          "DeepSeek API Key 无效或已过期，请检查 .env.local 中的 DEEPSEEK_API_KEY 配置。",
-          401
-        );
-      }
-      if (response.status === 402) {
-        throw new DeepSeekApiError(
-          "DeepSeek 账户余额不足，请充值后再试。",
-          402
-        );
-      }
-      if (response.status === 429) {
-        throw new DeepSeekApiError(
-          "DeepSeek API 请求过于频繁或触发限流，请稍后再试。",
-          429
-        );
-      }
+      const parsed = parseJsonContent(content);
+      const result = normalizeAnalysisResult(parsed);
+      const jobMeta = normalizeJobMeta(parsed);
+      const usage: DeepSeekUsage = {
+        promptTokens: Math.max(0, Number(data.usage?.prompt_tokens ?? 0) || 0),
+        completionTokens: Math.max(
+          0,
+          Number(data.usage?.completion_tokens ?? 0) || 0
+        ),
+        totalTokens: Math.max(0, Number(data.usage?.total_tokens ?? 0) || 0),
+      };
 
+      return {
+        result,
+        jobMeta,
+        model: data.model || model,
+        usage,
+        durationMs: Math.max(0, Date.now() - startedAt),
+      };
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        throw new DeepSeekApiError(
+          "AI 分析请求超时，请稍后重试。",
+          504
+        );
+      }
+      if (
+        error instanceof DeepSeekConfigError ||
+        error instanceof DeepSeekApiError
+      ) {
+        throw error;
+      }
       throw new DeepSeekApiError(
-        `DeepSeek 服务调用失败（HTTP ${response.status}）${detail ? `：${detail}` : ""}`,
+        error instanceof Error
+          ? `调用 DeepSeek 失败：${error.message}`
+          : "调用 DeepSeek 服务时发生未知错误。",
         502
       );
+    } finally {
+      clearTimeout(timeoutId);
     }
+  };
 
-    const data = (await response.json()) as {
-      model?: string;
-      choices?: Array<{ message?: { content?: string } }>;
-      usage?: {
-        prompt_tokens?: number;
-        completion_tokens?: number;
-        total_tokens?: number;
-      };
-    };
+  try {
+    return await executeOnce();
+  } catch (firstError) {
+    // 仅在格式解析异常且仍有充足时间窗口时自动静默重试 1 次
+    const elapsedMs = Date.now() - startedAt;
+    const isRecoverableFormatError =
+      firstError instanceof DeepSeekApiError &&
+      firstError.status === 502 &&
+      elapsedMs < 30_000;
 
-    const content = data.choices?.[0]?.message?.content;
-    if (!content) {
-      throw new DeepSeekApiError("DeepSeek 返回内容为空，请重试。", 502);
+    if (isRecoverableFormatError) {
+      return await executeOnce();
     }
-
-    const parsed = parseJsonContent(content);
-    const result = normalizeAnalysisResult(parsed);
-    const jobMeta = normalizeJobMeta(parsed);
-    const usage: DeepSeekUsage = {
-      promptTokens: Math.max(0, Number(data.usage?.prompt_tokens ?? 0) || 0),
-      completionTokens: Math.max(
-        0,
-        Number(data.usage?.completion_tokens ?? 0) || 0
-      ),
-      totalTokens: Math.max(0, Number(data.usage?.total_tokens ?? 0) || 0),
-    };
-
-    return {
-      result,
-      jobMeta,
-      model: data.model || model,
-      usage,
-      durationMs: Math.max(0, Date.now() - startedAt),
-    };
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      throw new DeepSeekApiError(
-        "AI 分析请求超时（超过 90 秒），请稍后重试。",
-        504
-      );
-    }
-    if (
-      error instanceof DeepSeekConfigError ||
-      error instanceof DeepSeekApiError
-    ) {
-      throw error;
-    }
-    throw new DeepSeekApiError(
-      error instanceof Error
-        ? `调用 DeepSeek 失败：${error.message}`
-        : "调用 DeepSeek 服务时发生未知错误。",
-      502
-    );
-  } finally {
-    clearTimeout(timeoutId);
+    throw firstError;
   }
 }
 
