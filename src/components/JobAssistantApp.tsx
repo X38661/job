@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   Briefcase,
@@ -17,6 +17,7 @@ import {
 import { AuthModal } from "@/components/AuthModal";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { JobDescriptionCard } from "@/components/JobDescriptionCard";
+import { PdfPreviewModal } from "@/components/PdfPreviewModal";
 import { ResultPanel } from "@/components/ResultPanel";
 import { ResumeLibraryBar } from "@/components/ResumeLibraryBar";
 import { ResumeUploadCard } from "@/components/ResumeUploadCard";
@@ -90,6 +91,16 @@ export function JobAssistantApp({
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(
     defaultInitialResume?.id ?? null
   );
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [localPdfUrl, setLocalPdfUrl] = useState<string | null>(null);
+  const [activeStoragePath, setActiveStoragePath] = useState<string | null>(
+    defaultInitialResume?.storage_path ?? null
+  );
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
+  const [pdfPreviewError, setPdfPreviewError] = useState<string | null>(null);
+
   const [fileName, setFileName] = useState<string | null>(
     defaultInitialResume?.file_name ?? null
   );
@@ -121,6 +132,88 @@ export function JobAssistantApp({
 
   const resultSectionRef = useRef<HTMLDivElement | null>(null);
   const pendingAutoAnalyzeRef = useRef(false);
+
+  const replaceLocalPdfFile = useCallback((file: File | null) => {
+    setSelectedFile(file);
+    setLocalPdfUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (localPdfUrl) {
+        URL.revokeObjectURL(localPdfUrl);
+      }
+    };
+  }, [localPdfUrl]);
+
+  const uploadResumePdfToStorage = useCallback(
+    async (userId: string, file: File): Promise<string | null> => {
+      try {
+        const supabase = createClient();
+        const storagePath = `${userId}/${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}.pdf`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("resumes")
+          .upload(storagePath, file, {
+            contentType: "application/pdf",
+            upsert: false,
+          });
+
+        if (uploadError) {
+          console.error("[Resume PDF Upload Error]", uploadError);
+          return null;
+        }
+        return storagePath;
+      } catch (err) {
+        console.error("[Resume PDF Upload Error]", err);
+        return null;
+      }
+    },
+    []
+  );
+
+  const handleOpenPdfPreview = async () => {
+    setPdfPreviewError(null);
+
+    if (localPdfUrl) {
+      setPdfPreviewUrl(localPdfUrl);
+      setPdfPreviewLoading(false);
+      setPdfPreviewOpen(true);
+      return;
+    }
+
+    if (!activeStoragePath) return;
+
+    setPdfPreviewUrl(null);
+    setPdfPreviewLoading(true);
+    setPdfPreviewOpen(true);
+
+    try {
+      const supabase = createClient();
+      const { data, error: signError } = await supabase.storage
+        .from("resumes")
+        .createSignedUrl(activeStoragePath, 3600);
+
+      if (signError || !data?.signedUrl) {
+        setPdfPreviewError(
+          signError?.message || "获取 PDF 预览链接失败，请稍后重试。"
+        );
+        return;
+      }
+      setPdfPreviewUrl(data.signedUrl);
+    } catch (err) {
+      setPdfPreviewError(
+        err instanceof Error ? err.message : "加载 PDF 预览失败，请稍后重试。"
+      );
+    } finally {
+      setPdfPreviewLoading(false);
+    }
+  };
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -192,6 +285,8 @@ export function JobAssistantApp({
     setResumes([]);
     setAnalyses([]);
     setSelectedResumeId(null);
+    replaceLocalPdfFile(null);
+    setActiveStoragePath(null);
     setActiveAnalysisId(null);
     setActiveCompanyName(null);
     setActiveJobTitle(null);
@@ -207,6 +302,8 @@ export function JobAssistantApp({
 
   const handleSelectSavedResume = (resume: ResumeRow) => {
     setSelectedResumeId(resume.id);
+    replaceLocalPdfFile(null);
+    setActiveStoragePath(resume.storage_path ?? null);
     setFileName(resume.file_name);
     setFileSize(resume.file_size);
     setExtraction({
@@ -226,6 +323,9 @@ export function JobAssistantApp({
     try {
       const supabase = createClient();
       const title = fileName.replace(/\.pdf$/i, "").trim() || "我的简历";
+      const storagePath = selectedFile
+        ? await uploadResumePdfToStorage(user.id, selectedFile)
+        : activeStoragePath;
 
       const { data, error: insertError } = await supabase
         .from("resumes")
@@ -237,6 +337,7 @@ export function JobAssistantApp({
           page_count: extraction.pageCount,
           character_count: extraction.characterCount,
           extracted_text: extraction.text,
+          storage_path: storagePath,
           is_default: resumes.length === 0,
         })
         .select("*")
@@ -256,7 +357,12 @@ export function JobAssistantApp({
       const saved = data as ResumeRow;
       setResumes((prev) => [saved, ...prev]);
       setSelectedResumeId(saved.id);
-      showToast("简历已保存到云端简历库");
+      setActiveStoragePath(saved.storage_path ?? null);
+      showToast(
+        saved.storage_path
+          ? "简历文字与原 PDF 已保存到云端简历库"
+          : "简历已保存到云端简历库"
+      );
     } catch (err) {
       setError(
         err instanceof Error ? `保存简历失败：${err.message}` : "保存简历失败"
@@ -267,6 +373,7 @@ export function JobAssistantApp({
   };
 
   const handleDeleteResume = async (resumeId: string) => {
+    const targetResume = resumes.find((item) => item.id === resumeId);
     const supabase = createClient();
     const { error: deleteError } = await supabase
       .from("resumes")
@@ -278,11 +385,24 @@ export function JobAssistantApp({
       return;
     }
 
+    // 同步删除 Supabase Storage 中的原 PDF，立即释放云端存储空间
+    if (targetResume?.storage_path) {
+      await supabase.storage
+        .from("resumes")
+        .remove([targetResume.storage_path])
+        .catch(() => undefined);
+    }
+
     setResumes((prev) => prev.filter((item) => item.id !== resumeId));
     if (selectedResumeId === resumeId) {
       setSelectedResumeId(null);
+      setActiveStoragePath(null);
     }
-    showToast("已从简历库移除");
+    showToast(
+      targetResume?.storage_path
+        ? "已删除简历并释放云端 PDF 存储空间"
+        : "已从简历库移除"
+    );
   };
 
   const runAnalyze = async (activeUserId: string) => {
@@ -297,10 +417,14 @@ export function JobAssistantApp({
         ? fileName.replace(/\.pdf$/i, "").trim()
         : "我的简历";
 
-      // 新上传的简历在分析时自动归档到简历库，方便下次直接复用
+      // 新上传的简历在分析时自动归档到简历库（含原 PDF 存储），方便下次直接复用
       if (!resolvedResumeId && fileName && !dbNotInitialized) {
         try {
           const supabase = createClient();
+          const storagePath = selectedFile
+            ? await uploadResumePdfToStorage(activeUserId, selectedFile)
+            : activeStoragePath;
+
           const { data: savedResume } = await supabase
             .from("resumes")
             .insert({
@@ -311,6 +435,7 @@ export function JobAssistantApp({
               page_count: extraction.pageCount,
               character_count: extraction.characterCount,
               extracted_text: extraction.text,
+              storage_path: storagePath,
               is_default: resumes.length === 0,
             })
             .select("*")
@@ -320,6 +445,7 @@ export function JobAssistantApp({
             const row = savedResume as ResumeRow;
             resolvedResumeId = row.id;
             setSelectedResumeId(row.id);
+            setActiveStoragePath(row.storage_path ?? null);
             setResumes((prev) => [row, ...prev]);
           }
         } catch {
@@ -519,6 +645,8 @@ export function JobAssistantApp({
 
   const handleResetAll = () => {
     setSelectedResumeId(null);
+    replaceLocalPdfFile(null);
+    setActiveStoragePath(null);
     setFileName(null);
     setFileSize(null);
     setExtraction(null);
@@ -765,8 +893,12 @@ export function JobAssistantApp({
                 fileSize={fileSize}
                 extraction={extraction}
                 disabled={isAnalyzing}
+                canPreviewPdf={Boolean(localPdfUrl || activeStoragePath)}
+                onPreviewPdf={() => void handleOpenPdfPreview()}
                 onExtracted={(file, extracted) => {
                   setSelectedResumeId(null);
+                  replaceLocalPdfFile(file);
+                  setActiveStoragePath(null);
                   setFileName(file.name);
                   setFileSize(file.size);
                   setExtraction(extracted);
@@ -774,6 +906,8 @@ export function JobAssistantApp({
                 }}
                 onUseSample={(sampleFileName, sampleExtracted) => {
                   setSelectedResumeId(null);
+                  replaceLocalPdfFile(null);
+                  setActiveStoragePath(null);
                   setFileName(sampleFileName);
                   setFileSize(null);
                   setExtraction(sampleExtracted);
@@ -781,6 +915,8 @@ export function JobAssistantApp({
                 }}
                 onClear={() => {
                   setSelectedResumeId(null);
+                  replaceLocalPdfFile(null);
+                  setActiveStoragePath(null);
                   setFileName(null);
                   setFileSize(null);
                   setExtraction(null);
@@ -880,6 +1016,15 @@ export function JobAssistantApp({
           </>
         )}
       </main>
+
+      <PdfPreviewModal
+        open={pdfPreviewOpen}
+        fileName={fileName || "简历原件.pdf"}
+        pdfUrl={pdfPreviewUrl}
+        isLoading={pdfPreviewLoading}
+        error={pdfPreviewError}
+        onClose={() => setPdfPreviewOpen(false)}
+      />
 
       {authModalOpen && (
         <AuthModal

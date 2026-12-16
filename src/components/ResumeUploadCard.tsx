@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
+  Eye,
   FileText,
   Loader2,
   Sparkles,
@@ -45,6 +46,8 @@ interface ResumeUploadCardProps {
   fileSize: number | null;
   extraction: PdfExtractionResult | null;
   disabled?: boolean;
+  canPreviewPdf?: boolean;
+  onPreviewPdf?: () => void;
   onExtracted: (
     file: File,
     result: PdfExtractionResult
@@ -64,6 +67,8 @@ export function ResumeUploadCard({
   fileSize,
   extraction,
   disabled = false,
+  canPreviewPdf = false,
+  onPreviewPdf,
   onExtracted,
   onUseSample,
   onClear,
@@ -301,6 +306,16 @@ export function ResumeUploadCard({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            {canPreviewPdf && onPreviewPdf && (
+              <button
+                type="button"
+                onClick={onPreviewPdf}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                预览原 PDF
+              </button>
+            )}
             <button
               type="button"
               disabled={disabled}
@@ -327,6 +342,11 @@ export function ResumeUploadCard({
               )}
             </button>
           </div>
+          {!canPreviewPdf && fileName?.toLowerCase().endsWith(".pdf") && (
+            <p className="mt-2 text-[11px] text-slate-500">
+              该条为旧版仅文字记录，点击「重新选择 PDF」上传后即可永久开启原件预览。
+            </p>
+          )}
 
           {showPreview && (
             <div className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
